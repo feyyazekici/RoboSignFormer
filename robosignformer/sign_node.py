@@ -36,6 +36,7 @@ class SignNode(Node):
         self.declare_parameter("debug_image_topic", "/robodost/sign_debug_image")
         self.declare_parameter("conf_threshold", 0.55)
         self.declare_parameter("mirror_camera", False)
+        self.declare_parameter("mirror_tta", True)
         self.declare_parameter("show_debug_window", False)
 
         model_dir = self.get_parameter("model_dir").get_parameter_value().string_value
@@ -47,6 +48,7 @@ class SignNode(Node):
         debug_topic = self.get_parameter("debug_image_topic").get_parameter_value().string_value
         conf_threshold = self.get_parameter("conf_threshold").get_parameter_value().double_value
         mirror_camera = self.get_parameter("mirror_camera").get_parameter_value().bool_value
+        mirror_tta = self.get_parameter("mirror_tta").get_parameter_value().bool_value
         self.show_debug_window = self.get_parameter("show_debug_window").get_parameter_value().bool_value
 
         self.pipeline = RoboSignFormerPipeline(
@@ -55,6 +57,7 @@ class SignNode(Node):
             trt_fp16=trt_fp16,
             conf_threshold=conf_threshold,
             mirror_camera=mirror_camera,
+            mirror_tta=mirror_tta,
         )
         self.bridge = CvBridge()
 

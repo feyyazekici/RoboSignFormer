@@ -78,9 +78,9 @@ class _TensorRTEngineRunner:
 
 class RoboSignFormerPipeline:
     """
-    RoboSignFormer Gerçek Zamanlı Türk İşaret Dili Tanıma Boru Hattı (AUTSL 226 Sınıf).
-    - 1.74M parametre, 108.20 MFLOPs, %91.37 tek-model (görülmemiş işaretçi) test doğruluğu.
-    - PC (CPU/CUDA) ve NVIDIA Jetson Orin Nano (ONNXRuntime-TRT FP16 veya bağımsız `.engine`) ile çalışır.
+    RoboSignFormer Türk İşaret Dili Tanıma Boru Hattı (AUTSL 226 Sınıf).
+    - 1.74M parametre, 108.20 MFLOPs, %91.37 tek-geçiş (1x) / %91.29 çift-geçiş TTA test doğruluğu.
+    - PC (CPU/CUDA) ve NVIDIA Jetson Orin Nano / Orin NX (8GB) hedefleriyle çalışır.
     """
 
     SLICE_POSE = slice(0, 8)
@@ -95,6 +95,7 @@ class RoboSignFormerPipeline:
         trt_fp16: bool = True,
         conf_threshold: float = 0.55,
         mirror_camera: bool = False,
+        mirror_tta: bool = True,
         min_sign_frames: int = 10,
         max_sign_frames: int = 90,
         idle_end_frames: int = 6,
@@ -116,6 +117,7 @@ class RoboSignFormerPipeline:
 
         self.conf_threshold = float(conf_threshold)
         self.mirror_camera = bool(mirror_camera)
+        self.mirror_tta = bool(mirror_tta)
         self.min_sign_frames = int(min_sign_frames)
         self.max_sign_frames = int(max_sign_frames)
         self.idle_end_frames = int(idle_end_frames)
@@ -335,11 +337,13 @@ class RoboSignFormerPipeline:
         inp_raw = seq_32[np.newaxis, ...].astype(np.float32)
         probs_raw = self._softmax_1d(self._infer_logits_1d(inp_raw))
 
-        seq_mir = self._mirror_seq80(seq_32)
-        inp_mir = seq_mir[np.newaxis, ...].astype(np.float32)
-        probs_mir = self._softmax_1d(self._infer_logits_1d(inp_mir))
-
-        probs = probs_raw if float(np.max(probs_raw)) >= float(np.max(probs_mir)) else probs_mir
+        if self.mirror_tta:
+            seq_mir = self._mirror_seq80(seq_32)
+            inp_mir = seq_mir[np.newaxis, ...].astype(np.float32)
+            probs_mir = self._softmax_1d(self._infer_logits_1d(inp_mir))
+            probs = probs_raw if float(np.max(probs_raw)) >= float(np.max(probs_mir)) else probs_mir
+        else:
+            probs = probs_raw
         top_idx = np.argsort(probs)[::-1][:3]
         return [(self.class_map.get(int(i), str(i)), float(probs[i])) for i in top_idx]
 

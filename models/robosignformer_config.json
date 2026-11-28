@@ -1,7 +1,7 @@
 {
   "model_name": "RoboSignFormer_Jetson_Student",
   "project": "ROBODOST_Vision",
-  "target_hardware": "NVIDIA Jetson Orin Nano",
+  "target_hardware": "NVIDIA Jetson Orin Nano / Orin NX (8GB)",
   "parameters": 1737763,
   "onnx_size_mb": 6.79,
   "target_frames": 32,

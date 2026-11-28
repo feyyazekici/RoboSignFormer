@@ -2,8 +2,8 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>robosignformer</name>
-  <version>1.0.0</version>
-  <description>RoboSignFormer: Ultra-Lightweight 4-Stream Skeletal Conv-Transformer for Turkish Sign Language Recognition (PC &amp; ROS2 Edge)</description>
+  <version>1.1.0</version>
+  <description>RoboSignFormer: 1.74M-Parameter 4-Stream Skeletal Conv-Transformer for Signer-Independent Turkish Sign Language Recognition (PC &amp; ROS2 Jetson Orin)</description>
   <maintainer email="ekici.abdullahfeyyaz@gmail.com">Abdullah Feyyaz Ekici</maintainer>
   <license>Apache-2.0</license>
 
